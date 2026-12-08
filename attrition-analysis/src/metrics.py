@@ -36,8 +36,10 @@ def average_income_by_attrition(df: pd.DataFrame) -> pd.DataFrame:
 def satisfaction_summary(df: pd.DataFrame) -> pd.DataFrame:
     grouped = (
         df.groupby("job_satisfaction")
-        .agg(total_employees=("employee_id", "count"), leavers=("attrition", lambda s: (s == "Yes").sum()))
+        .agg(employees=("employee_id", "count"), leavers=("attrition", lambda s: (s == "Yes").sum()))
         .reset_index()
     )
-    grouped["attrition_rate"] = round((grouped["leavers"] / (df["attrition"] == "Yes").sum()) * 100, 2)
+    # Rate = share of employees at this satisfaction level who left
+    # (same definition as the department and overtime tables).
+    grouped["attrition_rate"] = round((grouped["leavers"] / grouped["employees"]) * 100, 2)
     return grouped.sort_values("job_satisfaction")
